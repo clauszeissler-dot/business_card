@@ -91,3 +91,7 @@ Ziel: [ZIEL.md](ZIEL.md) · Anforderungen: [AENDERUNGEN.md](AENDERUNGEN.md) · A
 - Claus: URL-Eintippen nicht kundenfreundlich; Entscheidung „Brave ja“. TDD: 8 Tests + 1 Datenschutztest rot → grün, Suite 268 grün.
 - Anmeldefehler nach Redeploy (Screenshot Claus): kanonische Login-Adresse + freundlicher Hinweis (A-022), 3 Tests rot → grün, Suite 273.
 - Live-Befund: Brave kennt nur die alte Adresse clauszeißler, nicht clauszeissler. Warnhinweis „wahrscheinlich veraltet“ + Prüfen-Link (Test rot → grün, Suite 274).
+
+## 2026-11-25 – Sitzungsende
+- Geprüft: A-016 (Dienst live, health), A-020 (Downloads live), A-022 (Login-Umleitung live). Suite 274 grün (`uv run pytest -q`).
+- Offen: A-021 Richtung (Brave-Suche findet nur alte Adresse; Exa/Zwischenablage von Claus zurückgestellt), A-023 Design im Dienst, A-024 eigene Domain – je Entscheidung Claus.
