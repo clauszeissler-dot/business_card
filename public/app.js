@@ -86,7 +86,14 @@ async function findProfile() {
       strong.textContent = m.linkedin_url.replace("https://www.", "");
       const detail = document.createElement("span");
       detail.textContent = [m.headline, m.company, m.location].filter(Boolean).join(" · ");
-      info.append(strong, document.createElement("br"), detail);
+      const check = document.createElement("a");
+      check.href = m.linkedin_url; check.target = "_blank"; check.rel = "noopener noreferrer"; check.textContent = "Prüfen";
+      info.append(strong, document.createElement("br"), detail, document.createTextNode(" · "), check);
+      if (m.outdated) {
+        const warn = document.createElement("small");
+        warn.textContent = "Adresse mit Sonderzeichen: wahrscheinlich veraltet. Erst mit „Prüfen“ öffnen.";
+        info.append(warn);
+      }
       const pick = document.createElement("button");
       pick.type = "button"; pick.className = "button"; pick.textContent = "Das bin ich";
       pick.addEventListener("click", () => {

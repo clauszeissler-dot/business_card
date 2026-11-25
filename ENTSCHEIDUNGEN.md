@@ -220,3 +220,7 @@ E-NNN gehört zu A-NNN. Änderungen als datierter Nachtrag.
 - Problem: Nach dem Redeploy kam bei Claus `{"error": "Ungültige oder abgelaufene Anmeldung."}`. Vermutete Ursache: Start auf einer Deploy-Adresse (…-hash.vercel.app); das State-Cookie liegt dort, LinkedIn leitet aber zur Hauptadresse zurück. Andere mögliche Auslöser: Callback neu geladen, mehr als 10 Minuten vergangen.
 - Lösung: /api/login vergleicht X-Forwarded-Host/Host mit PUBLIC_BASE_URL und leitet einmalig (`?canonical=1`, keine Schleife) zur Hauptadresse um. Callback-Fehler unter 500 führen zu `/?anmeldung=fehler` mit Hinweis und gelöschtem State-Cookie.
 - Entscheidung: Claude, 25.11.2026. Live seit: offen (Push). Beleg: test_service_extras.py.
+
+### Nachtrag E-021 – 2026-11-25 (Live-Befund)
+- Live-Suche „Claus Zeißler“ liefert nur die alte Adresse /in/clauszeißler mit alter Position (DB Netz AG). Claus' aktuelle Adresse ist /in/clauszeissler (Screenshot); Brave kennt sie in keiner von vier Suchvarianten. Der Suchindex kann also veraltet sein.
+- Reaktion: Treffer mit kodierten Sonderzeichen gelten als „wahrscheinlich veraltet“ (LinkedIn erlaubt eigene Adressen nur ohne Sonderzeichen) und erhalten einen Warnhinweis; jeder Treffer hat einen Link „Prüfen“. Bestätigung durch den Nutzer bleibt Pflicht. Grenze offen benannt: Die Suche findet nur, was Brave indexiert hat.

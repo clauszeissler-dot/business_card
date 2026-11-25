@@ -287,7 +287,8 @@ def _parse_hit(name, hit):
         return None
     title = re.sub(r"\s*\|\s*LinkedIn\s*$", "", _clean(hit.get("title"), 300))
     parts = [p.strip() for p in re.split(r"\s+[-–—]\s+", title) if p.strip()]
-    out = {"linkedin_url": url, "headline": "", "company": "", "location": ""}
+    # Eigene Profiladressen erlaubt LinkedIn nur ohne Sonderzeichen; kodierte Zeichen deuten auf eine alte Adresse.
+    out = {"linkedin_url": url, "headline": "", "company": "", "location": "", "outdated": "%" in url}
     if not parts or _fold_name(parts[0]) != _fold_name(name):
         # Titel ohne Namen (z. B. „LinkedIn: Einloggen“): nur zulassen, wenn die Adresse selbst den Namen trägt.
         slug = urllib.parse.unquote(url.rstrip("/").rsplit("/", 1)[-1])

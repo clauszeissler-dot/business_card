@@ -143,3 +143,13 @@ def test_hit_with_generic_title_counts_when_slug_matches_name():
     assert [h["linkedin_url"] for h in hits] == ["https://www.linkedin.com/in/claus-zei%C3%9Fler-2019/",
                                                   "https://www.linkedin.com/in/clausz%C3%A9i%C3%9Fler/".replace("%C3%A9", "e")]
     assert hits[0]["headline"] == "" and hits[1]["company"] == "DB Netz AG"
+
+
+def test_umlaut_slug_is_flagged_as_possibly_outdated():
+    payload = {"web": {"results": [
+        {"url": "https://de.linkedin.com/in/clauszeißler", "title": "Claus Zeißler – HR Business Partner – DB Netz AG | LinkedIn",
+         "description": ""},
+        {"url": "https://www.linkedin.com/in/clauszeissler/", "title": "Claus Zeißler – KI AffAIrs | LinkedIn",
+         "description": ""}]}}
+    hits = core.find_profiles(_session(name="Claus Zeißler"), {}, http=_fake([], payload))["matches"]
+    assert hits[0]["outdated"] is True and hits[1]["outdated"] is False
