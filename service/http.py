@@ -128,6 +128,11 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/reminder":
                 return self._download(core.reminder_file(session, body), "text/calendar; charset=utf-8",
                                       "erinnerung-sperrbildschirm.ics")
+            if path == "/api/design":
+                return self._json(200, core.design(session, body))
+            if path == "/api/design/download":
+                data, name, ctype = core.design_file(session, body, str(body.get("kind") or ""))
+                return self._download(data, ctype, name)
             if path == "/api/share":
                 return self._json(200, core.share(session, body))
             return self._json(404, {"error": "Nicht gefunden."})

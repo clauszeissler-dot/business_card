@@ -224,3 +224,19 @@ E-NNN gehört zu A-NNN. Änderungen als datierter Nachtrag.
 ### Nachtrag E-021 – 2026-11-25 (Live-Befund)
 - Live-Suche „Claus Zeißler“ liefert nur die alte Adresse /in/clauszeißler mit alter Position (DB Netz AG). Claus' aktuelle Adresse ist /in/clauszeissler (Screenshot); Brave kennt sie in keiner von vier Suchvarianten. Der Suchindex kann also veraltet sein.
 - Reaktion: Treffer mit kodierten Sonderzeichen gelten als „wahrscheinlich veraltet“ (LinkedIn erlaubt eigene Adressen nur ohne Sonderzeichen) und erhalten einen Warnhinweis; jeder Treffer hat einen Link „Prüfen“. Bestätigung durch den Nutzer bleibt Pflicht. Grenze offen benannt: Die Suche findet nur, was Brave indexiert hat.
+
+## E-023 – Gestaltung im Online-Dienst
+- Problem: Der Dienst konnte nur Pässe, vCard und Sperrbildschirm; Farben, Muster und Layouts gab es nur im Skill (Claus, 25.11.2026).
+- Lösung: `POST /api/design` (Vorschau: Vorder-/Rückseite als PNG, Prüfbericht) und `POST /api/design/download` (front, back, pdf). Alle Optionen gegen die feste Liste des Kartengenerators geprüft, Rückseite nur „contact“. Name bleibt aus der Anmeldung. LinkedIn-Foto nur auf Wunsch (Haken), nur aus der Sitzung (nie aus dem Formular), nur `https://media.licdn.com`, ohne Weiterleitungen, höchstens 1 MB, wird dekodiert und als kleines PNG neu geschrieben (Metadaten weg). Fehler beim Foto brechen die Karte nicht ab, sie führen zu einem Hinweis.
+- Sicherheit (DevSecurity develop, S1: Eingaben, URL-Abruf): Control = gültige Gestaltung liefert PNG/PDF; Misuse = unbekannte Optionen, fremde Foto-Hosts (http, Subdomain-Trick, Userinfo, 127.0.0.1, file), Foto-URL aus dem Formular, fremder Origin, fehlende Sitzung; State = bei Ablehnung kein Cookie, kein Abruf. 32 Tests.
+- Verworfen: Sticker-Rückseite im Dienst (bräuchte Fotouploads), freie Farbwerte außerhalb Hex, Foto-Upload.
+- Entscheidung: Claus („a-023 bitte bauen“), umgesetzt von Claude, 15.12.2026. Live seit: offen (Deploy aus GitHub). Beleg: tests/test_service_design.py, Sichtprüfung der Beispielkarten.
+- Offen: Browsertest mit echtem Login (Claus), Live-Messung der PDF-Zeit auf Vercel (Raster-PDF, Limit 15 s).
+
+## E-025 – B2B-Regeln für Visitenkarten
+- Problem: Der Generator konnte Karten erzeugen, die im B2B-Kontext rechtlich angreifbar oder unprofessionell sind (Emojis, „Nr. 1“, Firma ohne Rechtsform, Telefon mit (0)).
+- Lösung: `scripts/b2b_rules.py` mit 15 Regeln, je ID, Stufe, Text (DE/EN) und Quelle; Ergebnis in `report["b2b"]`, in der Dienst-Vorschau mit „Bitte beheben“/„Prüfen“ und Quelle. SKILL.md: warnung vor Lieferung beheben oder ausdrücklich melden. Grundlage: Recherche 15.12.2026 (HGB, GmbHG, AktG, DDG, BORA, UWG, DSGVO, IHK, LinkedIn Brand), dokumentiert in references/b2b-regeln.md.
+- Verworfen: Blockieren der Karte (Rechtslage bei Visitenkarten als Geschäftsbrief nicht geklärt, Warnung statt Sperre); Regeln ohne Quelle als Pflicht ausgeben (Emoji und Muster sind als Konvention gekennzeichnet).
+- Entscheidung: Claus (Auftrag), Claude, 15.12.2026. Live seit: offen. Beleg: tests/test_b2b_rules.py (34), pytest 340.
+- Offen: Anwaltliche Prüfung; nicht recherchiert: Steuerberater, Wirtschaftsprüfer, Architekt, Ingenieur, AT/CH/US; § 125a HGB; LinkedIn API Terms.
+

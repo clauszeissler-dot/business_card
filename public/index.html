@@ -56,6 +56,85 @@
       <label class="check"><input id="remember" type="checkbox"> Auf diesem Gerät merken</label>
       <small class="indent">Speichert deine Angaben nur in diesem Browser, damit du beim nächsten Mal nichts neu eintippen musst. „Abmelden“ löscht sie.</small>
 
+      <details id="design" class="design" open>
+        <summary><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z" /><circle cx="13.5" cy="6.5" r=".5" fill="currentColor" /><circle cx="17.5" cy="10.5" r=".5" fill="currentColor" /><circle cx="6.5" cy="12.5" r=".5" fill="currentColor" /><circle cx="8.5" cy="7.5" r=".5" fill="currentColor" /></svg>Design</summary>
+        <p class="small muted">Wähle Aufbau, Muster und Farben. Die Vorschau zeigt Vorder- und Rückseite. Lesbarkeit und QR-Code prüft der Dienst automatisch.</p>
+        <div class="row">
+          <label>Aufbau
+            <select name="layout">
+              <option value="classic">Klassisch: Balken links, Name unten</option>
+              <option value="split">Geteilt: Farbfläche mit Foto</option>
+              <option value="centered">Zentriert: ruhig und formell</option>
+              <option value="diagonal">Diagonal: dynamisch</option>
+              <option value="minimal">Minimal: viel Weißraum</option>
+              <option value="profile">Profil: Farbband mit Foto</option>
+            </select></label>
+          <label>Muster
+            <select name="pattern">
+              <option value="none">Kein Muster</option>
+              <option value="dots">Punkte: freundlich</option>
+              <option value="grid">Linienraster: präzise</option>
+              <option value="diagonal">Diagonale Linien</option>
+              <option value="waves">Wellen: weich</option>
+              <option value="rings">Ringe: Fokus</option>
+              <option value="circuit">Leiterbahnen: Technik</option>
+              <option value="chevron">Zickzack: Energie</option>
+            </select></label>
+        </div>
+        <div class="row">
+          <label>Farbschema
+            <select name="theme">
+              <option value="light">Hell</option>
+              <option value="dark">Dunkel</option>
+              <option value="brand">Markenfarbe als Fläche</option>
+            </select></label>
+          <label>Format
+            <select name="format">
+              <option value="eu">Visitenkarte EU, 85 × 55 mm (Druck)</option>
+              <option value="us">Business Card US, 3,5 × 2 in (Druck)</option>
+              <option value="wallet">Scheckkarte, digital</option>
+              <option value="share">Teilen-Bild, 1200 × 627 px</option>
+            </select></label>
+        </div>
+        <div class="row">
+          <label>Ecken
+            <select name="corners">
+              <option value="soft">Leicht gerundet</option>
+              <option value="sharp">Eckig</option>
+              <option value="round">Stark gerundet</option>
+            </select></label>
+          <label>Fotoform
+            <select name="photo_shape">
+              <option value="circle">Kreis</option>
+              <option value="rounded">Abgerundetes Quadrat</option>
+              <option value="square">Quadrat</option>
+              <option value="hexagon">Sechseck</option>
+            </select></label>
+        </div>
+        <div class="row">
+          <label>Zweite Farbe <input name="secondary" type="color" value="#F59E0B"></label>
+          <label>Muster-Stärke
+            <select name="intensity">
+              <option value="normal">Normal</option>
+              <option value="subtle">Dezent</option>
+              <option value="strong">Kräftig</option>
+            </select></label>
+        </div>
+        <label class="check"><input name="use_photo" type="checkbox"> Mein LinkedIn-Profilfoto auf die Karte setzen</label>
+        <small class="indent">Das Foto wird nur für diese Karte geladen und nicht gespeichert. Ohne Haken erscheinen deine Initialen.</small>
+        <div class="actions">
+          <button id="preview" class="button primary" type="button"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /><circle cx="12" cy="12" r="3" /></svg>Vorschau</button>
+          <button class="button" type="button" data-design-download="front"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10l-3.1-3.1a2 2 0 0 0-2.814.014L6 21" /><path d="m14 19 3 3v-5.5" /><path d="m17 22 3-3" /><circle cx="9" cy="9" r="2" /></svg>Vorderseite (PNG)</button>
+          <button class="button" type="button" data-design-download="back"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10l-3.1-3.1a2 2 0 0 0-2.814.014L6 21" /><path d="m14 19 3 3v-5.5" /><path d="m17 22 3-3" /><circle cx="9" cy="9" r="2" /></svg>Rückseite (PNG)</button>
+          <button class="button" type="button" data-design-download="pdf"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M12 18v-6" /><path d="m9 15 3 3 3-3" /></svg>Druck-PDF</button>
+        </div>
+        <div id="preview-box" class="preview" hidden>
+          <img id="preview-front" alt="Vorschau der Vorderseite der Business Card">
+          <img id="preview-back" alt="Vorschau der Rückseite der Business Card mit QR-Code">
+          <ul id="preview-notes" class="notes"></ul>
+        </div>
+      </details>
+
       <h2>3. Speichern</h2>
       <div class="actions">
         <button id="apple" class="button primary" type="button"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /> <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /> </svg>Zu Apple Wallet</button>

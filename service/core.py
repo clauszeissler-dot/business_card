@@ -261,6 +261,139 @@ def google_link(session, body):
 
 
 # ---------------------------------------------------------------------------
+# Gestaltung (A-023): Vorschau und Download
+# ---------------------------------------------------------------------------
+
+PHOTO_HOST = "media.licdn.com"
+PHOTO_MAX_BYTES = 1024 * 1024
+DESIGN_DEFAULTS = {"layout": "classic", "pattern": "none", "theme": "light", "corners": "soft",
+                   "photo_shape": "circle", "intensity": "normal", "format": "eu", "back": "contact"}
+DOWNLOAD_KINDS = ("front", "back", "pdf")
+
+
+def _design_options(body: dict) -> dict:
+    """Prüft jede Gestaltungsoption gegen die feste Liste des Kartengenerators (nie Freitext)."""
+    import make_card as mc
+
+    allowed = {"layout": mc.LAYOUTS, "pattern": mc.PATTERNS, "theme": mc.THEMES, "corners": mc.CORNERS,
+               "photo_shape": mc.PHOTO_SHAPES, "intensity": mc.INTENSITY, "format": mc.FORMATS,
+               "back": ("contact",)}  # Sticker-Rückseite braucht Begegnungsfotos, die der Dienst nicht annimmt
+    out = {}
+    for key, options in allowed.items():
+        value = body.get(key) or DESIGN_DEFAULTS[key]
+        if not isinstance(value, str) or value not in options:
+            raise ServiceError(400, f"Unbekannte Option für {key}.")
+        out[key] = value
+    return out
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):  # Weiterleitungen nie folgen (kein Umweg zu fremden Hosts)
+        return None
+
+
+def _fetch_photo(url, max_bytes=PHOTO_MAX_BYTES, timeout=5):
+    opener = urllib.request.build_opener(_NoRedirect)
+    with opener.open(urllib.request.Request(url, headers={"Accept": "image/*"}), timeout=timeout) as resp:  # noqa: S310
+        data = resp.read(max_bytes + 1)
+    if len(data) > max_bytes:
+        raise ValueError("Foto zu groß")
+    return data
+
+
+def _photo_url_ok(url) -> bool:
+    try:
+        parts = urllib.parse.urlsplit(url or "")
+        return (parts.scheme == "https" and parts.hostname == PHOTO_HOST and parts.username is None
+                and parts.port in (None, 443))
+    except ValueError:
+        return False
+
+
+def _normalized_photo(raw: bytes) -> bytes:
+    """Dekodiert das Foto wirklich, entfernt Metadaten und liefert ein kleines PNG (max. 400 px)."""
+    from PIL import Image
+
+    import io
+    with Image.open(io.BytesIO(raw)) as img:
+        img.load()
+        img = img.convert("RGB")
+        img.thumbnail((400, 400))
+        out = io.BytesIO()
+        img.save(out, "PNG")
+        return out.getvalue()
+
+
+def _design_card(session, body, photo_http):
+    """Gemeinsamer Weg für Vorschau und Download. Rückgabe: (render_card-Ergebnis, Optionen, Profil)."""
+    import make_card as mc
+
+    profile, brand, _days, lang = card_input(session, body)
+    opts = _design_options(body)
+    notes = []
+    if body.get("use_photo") is True:
+        url = session.get("picture", "")
+        if not _photo_url_ok(url):
+            notes.append("Foto nicht übernommen: Es liegt keine gültige LinkedIn-Bildadresse vor.")
+        else:
+            try:
+                profile["photo"] = _normalized_photo((photo_http or _fetch_photo)(url, max_bytes=PHOTO_MAX_BYTES))
+            except Exception:  # noqa: BLE001 - kein Foto ist kein Grund, die Karte zu verweigern
+                notes.append("Foto nicht übernommen: Das LinkedIn-Foto konnte nicht geladen werden.")
+    try:
+        res = mc.render_card(profile, brand, layout=opts["layout"], pattern=opts["pattern"], theme=opts["theme"],
+                             fmt=opts["format"], corners=opts["corners"], photo_shape=opts["photo_shape"],
+                             intensity=opts["intensity"], lang=lang, photo_on_front=bool(profile.get("photo")),
+                             back_style=opts["back"])
+    except ValueError as e:
+        raise ServiceError(400, str(e)) from e
+    res["report"]["warnings"] = notes + res["report"]["warnings"]
+    return res, opts
+
+
+def design(session, body, photo_http=None):
+    """Vorschau: Vorder- und Rückseite als PNG (data-URI) plus Prüfbericht ohne interne Pfade."""
+    if not session:
+        raise ServiceError(401, "Bitte zuerst mit LinkedIn anmelden.")
+    from render import svg_to_png_bytes
+
+    res, opts = _design_card(session, body, photo_http)
+    rep = res["report"]
+    wide = 900 if opts["format"] != "share" else 1200
+
+    def uri(svg):
+        return "data:image/png;base64," + base64.b64encode(svg_to_png_bytes(svg, wide)).decode("ascii")
+
+    return {"front": uri(res["front"]), "back": uri(res["back"]),
+            "report": {k: rep[k] for k in ("format", "format_label", "layout", "pattern", "theme", "min_text_contrast",
+                                           "text_fits", "truncated", "warnings", "b2b")} | {"qr": {"size_mm": rep["qr"].get("size_mm")}}}
+
+
+def design_file(session, body, kind, photo_http=None):
+    """Download. Rückgabe: (Bytes, Dateiname, Content-Type)."""
+    if not session:
+        raise ServiceError(401, "Bitte zuerst mit LinkedIn anmelden.")
+    if kind not in DOWNLOAD_KINDS:
+        raise ServiceError(400, "Unbekannter Download.")
+    import make_card as mc
+    from render import svg_to_png_bytes, svgs_to_pdf
+
+    res, opts = _design_card(session, body, photo_http)
+    stem = _file_stem(session["name"])
+    f = mc.FORMATS[opts["format"]]
+    if kind == "pdf":
+        if not f["print"]:
+            raise ServiceError(400, "Eine Druck-PDF gibt es nur für die Druckformate EU und US.")
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "card.pdf"
+            svgs_to_pdf([res["front"], res["back"]], out, opts["format"])
+            return out.read_bytes(), f"{stem}-karte-druck.pdf", "application/pdf"
+    px = int(round((f["w"] + 2 * f["bleed"]) / 25.4 * 300)) if f["unit"] == "mm" else int(f["w"])
+    return svg_to_png_bytes(res[kind], px), f"{stem}-{'vorderseite' if kind == 'front' else 'rueckseite'}.png", "image/png"
+
+
+# ---------------------------------------------------------------------------
 # Profil finden über Brave Search (A-021)
 # ---------------------------------------------------------------------------
 

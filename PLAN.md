@@ -4,7 +4,7 @@
 **Zielort:** lokales Repo `40_Skills-Agenten/linkedin-business-card` + Symlink `~/.claude/skills/linkedin-business-card`.
 **Abschlussnachweis:** `uv run pytest` grün, Beispielkarten visuell geprüft, QR-Decode, lokaler Commit.
 
-Stand: 2026-11-25
+Stand: 2026-12-15
 
 ## Arbeitsschritte
 
@@ -22,7 +22,8 @@ Stand: 2026-11-25
 | S11 | A-015, A-016, A-017 | Dienst auf Vercel (Login, Wallet, Share, Rechtstexte) | offen | Deploy-Nachweis, Missbrauchstests |
 | S12 | A-018, A-019, A-020 | Vorbelegung, freie E-Mail, vCard/Sperrbildschirm/Erinnerung im Dienst + Datenschutz | erledigt (Live-Test offen) | pytest 259, Live-Test nach Deploy |
 | S13 | A-021, A-022 | Profilsuche über Brave Search + Datenschutz; Login robust | A-022 live, A-021 live mit begrenztem Nutzen (fb05ae0 lokal) | pytest 274, Live-Tests |
-| S14 | A-023, A-024 | Design im Dienst; eigene Domain cards.affairs-consulting.de | offen (Entscheidung Claus) | – |
+| S14 | A-023, A-024 | Design im Dienst (umgesetzt 15.12.2026, Browsertest/Live offen); eigene Domain cards.affairs-consulting.de (Claus: erst wenn es funktioniert) | A-023 umgesetzt, A-024 zurückgestellt | pytest 340, Sichtprüfung |
+| S15 | A-025 | B2B-Regeln (b2b_rules.py, references/b2b-regeln.md, SKILL.md) | umgesetzt | pytest 340 |
 | S7 | A-009 | README DE/EN, Beispiele, CRA, Commit | lokal erledigt, Push offen | Repo-Standard-Check |
 
 ## Aktueller Zielabgleich
@@ -33,3 +34,5 @@ Stand: 2026-11-25
 - Kürzester nächster Schritt: Claus füllt secrets.env komplett nach ANLEITUNG.md (Schritte 1–5), meldet „Deploy fertig“
 - 2026-11-25: Dienst live (business-card-wallet-three.vercel.app), A-018 bis A-022 umgesetzt; Profilsuche liefert für Claus nur veraltete Adresse.
 - Nächster konkreter Schritt: Claus entscheidet „Design bauen“ (A-023), „Domain umziehen“ (A-024) oder „beides“ und, ob fb05ae0 gepusht oder die Brave-Suche entfernt wird (A-021).
+
+- 2026-12-15: A-023 (Design im Dienst) und A-025 (B2B-Regeln) umgesetzt, pytest 340 grün. Claus: A-024 erst, wenn es funktioniert. Brave-Suche (A-021) liefert laut Claus veraltete Stände; Richtung offen.

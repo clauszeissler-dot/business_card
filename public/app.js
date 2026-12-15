@@ -151,6 +151,41 @@ async function init() {
     try { status("Link wird erstellt …"); const r = await post("/api/pass/google", d); location.href = r.url; }
     catch (e) { status(e.message, true); }
   });
+  $("#preview").addEventListener("click", async () => {
+    const d = payload(); if (!needUrl(d)) return;
+    try {
+      status("Vorschau wird gerechnet …");
+      const r = await post("/api/design", d);
+      $("#preview-front").src = r.front; $("#preview-back").src = r.back;
+      const notes = $("#preview-notes"); notes.replaceChildren();
+      for (const w of (r.report.warnings || [])) { const li = document.createElement("li"); li.textContent = w; notes.append(li); }
+      for (const b of (r.report.b2b || [])) {
+        const li = document.createElement("li");
+        const tag = document.createElement("span");
+        tag.className = b.level === "warnung" ? "must" : "";
+        tag.textContent = (b.level === "warnung" ? "Bitte beheben: " : "Prüfen: ");
+        li.append(tag, document.createTextNode(b.text));
+        if (b.source && b.source.startsWith("https://")) {
+          const a = document.createElement("a");
+          a.href = b.source; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = " Quelle";
+          li.append(a);
+        }
+        notes.append(li);
+      }
+      $("#preview-box").hidden = false;
+      status("Vorschau fertig. Kleiner Hinweis unter den Bildern, falls etwas zu prüfen ist.");
+    } catch (e) { status(e.message, true); }
+  });
+  for (const b of document.querySelectorAll("[data-design-download]")) {
+    b.addEventListener("click", () => {
+      const d = payload(); if (!needUrl(d)) return;
+      const f = $("#download-form");
+      f.action = "/api/design/download";
+      f.elements.payload.value = JSON.stringify({ ...d, kind: b.dataset.designDownload });
+      f.submit();
+      status("Datei wird erstellt …");
+    });
+  }
   $("#share").addEventListener("click", async () => {
     const d = payload(); if (!needUrl(d)) return;
     if (!d.confirm) { status("Bitte zuerst bestätigen, dass du öffentlich posten möchtest.", true); return; }

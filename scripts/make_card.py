@@ -37,6 +37,8 @@ from common import (  # noqa: E402
     validate_linkedin_url,
 )
 
+import b2b_rules  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 ICON_DIR = ROOT / "assets" / "icons" / "lucide"
 
@@ -98,15 +100,22 @@ def _load_image(path, warnings, label, allow_svg=True):
     """Liest ein lokales Bild als data:-URI. Nie inline als Markup."""
     if not path:
         return None
-    p = Path(path).expanduser()
-    if not p.is_file():
-        warnings.append(f"{label} nicht gefunden: {p.name}")
-        return None
-    size = p.stat().st_size
+    if isinstance(path, (bytes, bytearray)):  # bereits geladene Bytes (Online-Dienst)
+        data = bytes(path)
+        size = len(data)
+    else:
+        p = Path(path).expanduser()
+        if not p.is_file():
+            warnings.append(f"{label} nicht gefunden: {p.name}")
+            return None
+        size = p.stat().st_size
+        if size > MAX_IMAGE_BYTES:
+            warnings.append(f"{label} ignoriert: größer als 1 MB ({size // 1024} KB). Bitte verkleinern.")
+            return None
+        data = p.read_bytes()
     if size > MAX_IMAGE_BYTES:
         warnings.append(f"{label} ignoriert: größer als 1 MB ({size // 1024} KB). Bitte verkleinern.")
         return None
-    data = p.read_bytes()
     if data.startswith(b"\x89PNG\r\n\x1a\n"):
         mime = "image/png"
     elif data[:3] == b"\xff\xd8\xff":
@@ -890,6 +899,8 @@ def render_card(profile: dict, brand: dict, layout="classic", pattern="dots", th
         "text_fits": front_c.fits and back_c.fits,
         "truncated": list(dict.fromkeys(truncated)),
         "warnings": warnings,
+        "b2b": b2b_rules.check(profile, fmt=fmt, pattern=pattern, intensity=intensity,
+                               use_photo=bool(profile.get("photo")), lang=lang),
     }
     return {"front": front_c.svg(title + " (Vorderseite)", corner_r), "back": back_c.svg(title + " (Rückseite)", corner_r),
             "report": report}

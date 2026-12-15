@@ -34,3 +34,10 @@ footer{margin-top:32px;color:var(--muted);font-size:.9rem}footer a{color:inherit
 .matches li{display:flex;gap:12px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .matches li span{font-weight:400}
 .error-box{border:1px solid var(--error);color:var(--error);border-radius:10px;padding:10px 12px}
+select{display:block;width:100%;margin-top:6px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);font:inherit;font-weight:400}
+select:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.design{margin:0 0 24px;border-top:0;padding-top:0}.design[open]>summary{margin-bottom:8px}
+.design .actions{margin:12px 0}
+.preview{display:grid;gap:12px;margin-top:12px}.preview img{width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+@media (min-width:640px){.preview{grid-template-columns:1fr 1fr}.notes{grid-column:1/-1}}
+.notes{margin:0;padding-left:20px;color:var(--muted);font-size:.9rem}.notes .must{color:var(--error);font-weight:600}
