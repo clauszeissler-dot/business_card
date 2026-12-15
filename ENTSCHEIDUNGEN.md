@@ -240,3 +240,11 @@ E-NNN gehört zu A-NNN. Änderungen als datierter Nachtrag.
 - Entscheidung: Claus (Auftrag), Claude, 15.12.2026. Live seit: offen. Beleg: tests/test_b2b_rules.py (34), pytest 340.
 - Offen: Anwaltliche Prüfung; nicht recherchiert: Steuerberater, Wirtschaftsprüfer, Architekt, Ingenieur, AT/CH/US; § 125a HGB; LinkedIn API Terms.
 
+### Nachtrag E-021 – 2026-12-15 (Brave verworfen, Eingabehilfe statt Suche)
+- Befund: Brave und Mistral-Websuche (`web_search`, `mistral-medium-latest`, einmaliger Lauf am Mini-PC, Schlüssel nur im Speicher) liefern beide nur die alte Adresse /in/clauszeißler (DB Netz AG), nicht /in/clauszeissler. Mistral erfindet nichts, findet aber auch nichts Aktuelles. Ursache ist der Suchindex, nicht der Anbieter.
+- Recherche (Quellen Microsoft Learn und LinkedIn Hilfe, 15.12.2026): OIDC-Userinfo liefert keine Profil-URL; `vanityName` nur mit `r_basicprofile` für freigegebene Partner; Member Data Portability (nur EWR/CH) nennt kein URL-Feld in der Doku, unbelegt; QR-Code-Inhalt und Teilen-Link-Format der App unbelegt. Kein kostenloser offizieller Weg.
+- Lösung: Brave-Suche vollständig entfernt (Route /api/find-profile, Konfiguration, Datenschutztext, Tests). Stattdessen Eingabehilfe: `public/profile-url.js` bereinigt die Eingabe im Browser (Adresse aus Text herausholen, Tracking weg, Umlaute kodiert wie am Server); Knopf „Mein LinkedIn-Profil öffnen“ (linkedin.com/in/me/); Rückmeldung mit Prüf-Link; Server prüft erneut und lehnt `/in/me` ab. Kein Name verlässt den Dienst.
+- Verworfen: weitere Suchanbieter (gleiches Indexproblem), Member-Data-Portability-Pilot (EU-only, URL-Feld unbelegt, Zweck gegenüber Terms nicht geprüft), QR-Screenshot-Upload (QR-Format unbelegt, Terms unklar; nur mit echtem Test an Claus' Handy sinnvoll), Auflösen von lnkd.in-Kurzlinks am Server.
+- Entscheidung: Claus (/goal kostenfrei und datenschutzkonform), Claude, 15.12.2026. Live seit: offen (Push wartet auf Freigabe). Beleg: tests/test_profile_input.py, test_datenschutz.py.
+- Offen: Vercel-Secret BRAVE_API_KEY entfernen und Brave-Konto kündigen (Claus); Test auf dem Handy; optional QR-Test mit Claus' „Mein Code“-Screenshot.
+

@@ -69,8 +69,9 @@ def test_datenschutz_nennt_freie_email_und_downloads():
     assert "vCard" in html and "Sperrbildschirm" in html
 
 
-def test_datenschutz_nennt_profilsuche_bei_brave():
-    """A-021: Der Name geht nur auf Klick an Brave Search."""
+def test_datenschutz_ohne_suchmaschine():
+    """A-021 verworfen: Der Name geht an keine Suchmaschine; die Profiladresse trägt die Person selbst ein."""
     html = _html()
-    assert "Brave Software" in html and "Mein Profil finden" in html
-    assert core.BRAVE_URL.startswith("https://api.search.brave.com/")
+    assert "Brave" not in html and "Mein Profil finden" not in html
+    assert "selbst" in html and "Profiladresse" in html
+    assert "Suchmaschine" in html  # ausdrücklich: es wird keine Suchmaschine befragt

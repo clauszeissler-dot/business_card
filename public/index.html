@@ -30,13 +30,17 @@
 
     <h2>2. Karte ergänzen</h2>
     <form id="card" novalidate>
-      <label>LinkedIn-Profil-URL <span class="req">(Pflicht)</span>
-        <input name="linkedin_url" required placeholder="linkedin.com/in/dein-name" autocomplete="url">
-        <small>LinkedIn gibt die Profiladresse bei der Anmeldung nicht weiter. Lass sie suchen oder <a href="https://www.linkedin.com/in/me/" target="_blank" rel="noopener">öffne dein Profil</a> und kopiere die Adresse.</small>
+      <label>LinkedIn-Profiladresse <span class="req">(Pflicht)</span>
+        <input name="linkedin_url" required placeholder="linkedin.com/in/dein-name" autocomplete="url" inputmode="url" aria-describedby="url-feedback">
       </label>
-      <button id="find" class="button primary" type="button"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></svg>Mein Profil finden</button>
-      <small class="find-note">Mit dem Klick willigst du ein, dass dein Name als Suchbegriff an Brave Search (USA) geht (<a href="/datenschutz.html">Details</a>). Suchmaschinen kennen manchmal nur ältere Angaben, deshalb bestätigst du den Treffer selbst.</small>
-      <ul id="matches" class="matches" hidden></ul>
+      <p id="url-feedback" class="url-feedback" role="status" aria-live="polite"></p>
+      <a id="open-profile" class="button" href="https://www.linkedin.com/in/me/" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg>Mein LinkedIn-Profil öffnen</a>
+      <details class="guide" id="url-help">
+        <summary>So kommst du an deine Adresse</summary>
+        <p><strong>Am Computer:</strong> Auf „Mein LinkedIn-Profil öffnen“ klicken. Sobald dein Profil offen ist, die Adresse aus der Adresszeile des Browsers kopieren und hier einfügen.</p>
+        <p><strong>In der LinkedIn-App:</strong> Eigenes Profil öffnen und im Menü „Profil teilen“ oder „Link kopieren“ wählen. Je nach App-Version heißt der Eintrag etwas anders. Dann hier einfügen.</p>
+        <p>Du kannst die ganze Adresse einfügen, auch mit Zusätzen oder in einer Nachricht. Wir holen die Adresse heraus und entfernen Tracking-Zusätze. LinkedIn gibt die Adresse bei der Anmeldung nicht weiter und der Dienst fragt keine Suchmaschine, dein Name verlässt den Dienst nicht.</p>
+      </details>
       <label>Position / Headline <input name="headline" maxlength="120" placeholder="z. B. Gründerin & Strategin"></label>
       <div class="row">
         <label>Firma <input name="company" maxlength="80" autocomplete="organization"></label>
@@ -175,6 +179,7 @@
     <p class="muted small">LinkedIn® ist eine eingetragene Marke der LinkedIn Corporation. Dieser Dienst ist nicht mit LinkedIn verbunden.</p>
   </footer>
 </main>
+<script src="/profile-url.js"></script>
 <script src="/app.js"></script>
 </body>
 </html>

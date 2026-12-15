@@ -41,3 +41,5 @@ select:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .preview{display:grid;gap:12px;margin-top:12px}.preview img{width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
 @media (min-width:640px){.preview{grid-template-columns:1fr 1fr}.notes{grid-column:1/-1}}
 .notes{margin:0;padding-left:20px;color:var(--muted);font-size:.9rem}.notes .must{color:var(--error);font-weight:600}
+.url-feedback{min-height:1.4em;margin:-6px 0 10px;font-size:.9rem;color:var(--muted)}.url-feedback.ok{color:var(--accent)}.url-feedback.bad{color:var(--error)}
+#open-profile{margin:0 0 4px}

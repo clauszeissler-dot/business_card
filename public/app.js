@@ -67,46 +67,28 @@ async function post(path, body) {
 }
 
 function needUrl(d) {
-  if (!d.linkedin_url) { status("Bitte deine LinkedIn-Profil-URL eintragen.", true); form.elements.linkedin_url.focus(); return false; }
+  const r = ProfileUrl.normalize(d.linkedin_url);
+  if (!r.ok) { status(r.message, true); checkUrl(true); form.elements.linkedin_url.focus(); return false; }
+  d.linkedin_url = r.url;
   return true;
 }
 
-// Profilsuche (A-021): Treffer anzeigen, erst „Das bin ich“ übernimmt die Angaben.
-async function findProfile() {
-  const list = $("#matches");
-  list.replaceChildren(); list.hidden = true;
-  try {
-    status("Suche dein Profil …");
-    const r = await post("/api/find-profile", {});
-    if (!r.matches.length) { status("Kein passendes Profil gefunden. Bitte die Adresse eintragen.", true); return; }
-    for (const m of r.matches) {
-      const li = document.createElement("li");
-      const info = document.createElement("div");
-      const strong = document.createElement("strong");
-      strong.textContent = m.linkedin_url.replace("https://www.", "");
-      const detail = document.createElement("span");
-      detail.textContent = [m.headline, m.company, m.location].filter(Boolean).join(" · ");
-      const check = document.createElement("a");
-      check.href = m.linkedin_url; check.target = "_blank"; check.rel = "noopener noreferrer"; check.textContent = "Prüfen";
-      info.append(strong, document.createElement("br"), detail, document.createTextNode(" · "), check);
-      if (m.outdated) {
-        const warn = document.createElement("small");
-        warn.textContent = "Adresse mit Sonderzeichen: wahrscheinlich veraltet. Erst mit „Prüfen“ öffnen.";
-        info.append(warn);
-      }
-      const pick = document.createElement("button");
-      pick.type = "button"; pick.className = "button"; pick.textContent = "Das bin ich";
-      pick.addEventListener("click", () => {
-        for (const k of ["linkedin_url", "headline", "company", "location"]) {
-          if (m[k] && (k === "linkedin_url" || !form.elements[k].value)) form.elements[k].value = m[k];
-        }
-        list.hidden = true; payload(); status("Übernommen. Prüf kurz Position und Firma.");
-      });
-      li.append(info, pick); list.append(li);
-    }
-    list.hidden = false;
-    status(r.matches.length === 1 ? "Ein Treffer. Bist du das?" : r.matches.length + " Treffer. Welcher bist du?");
-  } catch (e) { status(e.message, true); }
+// Profiladresse (A-021 neu): einfügen, bereinigen, prüfen lassen. Keine Suchmaschine.
+function checkUrl(fromBlur) {
+  const input = form.elements.linkedin_url, box = $("#url-feedback");
+  const raw = input.value;
+  if (!raw.trim()) { box.textContent = ""; box.className = "url-feedback"; return; }
+  const r = ProfileUrl.normalize(raw);
+  box.replaceChildren();
+  if (r.ok) {
+    input.value = r.url;
+    box.className = "url-feedback ok";
+    const a = document.createElement("a");
+    a.href = r.url; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = "Adresse prüfen";
+    box.append(document.createTextNode("Erkannt: " + r.url.replace("https://www.", "") + " · "), a);
+  } else if (fromBlur) {
+    box.className = "url-feedback bad"; box.textContent = r.message;
+  }
 }
 
 async function init() {
@@ -136,7 +118,11 @@ async function init() {
   if (saved) { $("#remember").checked = true; fill(saved); }
   fill(prefill);
   $("#remember").addEventListener("change", () => remember(payload()));
-  $("#find").addEventListener("click", findProfile);
+  const urlInput = form.elements.linkedin_url;
+  urlInput.addEventListener("paste", () => setTimeout(() => checkUrl(true), 0));
+  urlInput.addEventListener("blur", () => checkUrl(true));
+  urlInput.addEventListener("input", () => checkUrl(false));
+  checkUrl(false);
   for (const b of document.querySelectorAll("[data-download]")) {
     b.addEventListener("click", () => download(b.dataset.download, { device: b.dataset.device, needsDays: "needsDays" in b.dataset }));
   }

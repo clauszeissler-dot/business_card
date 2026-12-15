@@ -360,4 +360,6 @@ def validate_linkedin_url(url) -> str:
     m = _LI_RE.match(re.sub(r"[^\x00-\x7f]", lambda c: quote(c.group()), url.strip()))
     if not m:
         raise ValueError(f"Keine gültige LinkedIn-Profil-URL: {url!r} (erwartet: https://www.linkedin.com/in/<name>/)")
+    if m.group(1).lower() == "me":  # /in/me/ ist die Weiterleitung auf das eigene Profil, keine feste Adresse
+        raise ValueError("Das ist noch keine feste Profiladresse. Öffne dein Profil und kopiere die Adresse aus der Adresszeile.")
     return f"https://www.linkedin.com/in/{m.group(1)}/"
