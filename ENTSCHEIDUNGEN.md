@@ -247,4 +247,4 @@ E-NNN gehört zu A-NNN. Änderungen als datierter Nachtrag.
 - Verworfen: weitere Suchanbieter (gleiches Indexproblem), Member-Data-Portability-Pilot (EU-only, URL-Feld unbelegt, Zweck gegenüber Terms nicht geprüft), QR-Screenshot-Upload (QR-Format unbelegt, Terms unklar; nur mit echtem Test an Claus' Handy sinnvoll), Auflösen von lnkd.in-Kurzlinks am Server.
 - Entscheidung: Claus (/goal kostenfrei und datenschutzkonform), Claude, 15.12.2026. Live seit: offen (Push wartet auf Freigabe). Beleg: tests/test_profile_input.py, test_datenschutz.py.
 - Offen: Vercel-Secret BRAVE_API_KEY entfernen und Brave-Konto kündigen (Claus); Test auf dem Handy; optional QR-Test mit Claus' „Mein Code“-Screenshot.
-
+- Beleg Browser (15.12.2026): lokaler Dienst mit Testsitzung in Ego Lite: eingefügter Text mit Zusätzen wird zu `https://www.linkedin.com/in/clauszeissler/` mit „Erkannt“ und Prüf-Link; Kurzlink, `/in/me/` und Firmenseite zeigen die jeweilige Meldung; Vorschau zeigt Vorder-/Rückseite, QR führt zur bereinigten Adresse; B2B-Hinweise erscheinen mit Quelle. Nicht geprüft: echter LinkedIn-Login, Handy.
